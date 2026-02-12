@@ -13,9 +13,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// This is how we type an empty object.
-export type CounterPrivateState = {
-  privateCounter: number;
-};
+// Witness types corresponding to the secret_santa.compact circuits
+export type RegisterWitnesses = {};
+export type FinalizeWitnesses = {};
+export type RevealAssignmentWitnesses = {};
+export type VerifyParticipationWitnesses = {};
 
 export const witnesses = {};

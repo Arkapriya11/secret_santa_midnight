@@ -1,11 +1,12 @@
 {
-  "name": "example-counter",
-  "version": "2.0.2",
+  "name": "secret-santa-chain",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "workspaces": [
     "counter-cli",
-    "contract"
+    "contract",
+    "frontend"
   ],
   "devDependencies": {
     "@eslint/js": "^9.39.2",

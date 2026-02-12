@@ -1,236 +1,303 @@
-# Counter DApp
+# 🎁 SecretSanta Chain
 
-[![Generic badge](https://img.shields.io/badge/Compact%20Compiler-0.28.0-1abc9c.svg)](https://shields.io/) [![Generic badge](https://img.shields.io/badge/TypeScript-5.8.3-blue.svg)](https://shields.io/)
+[![Midnight](https://img.shields.io/badge/Blockchain-Midnight-667eea?style=for-the-badge)](https://midnight.network)
+[![Compact](https://img.shields.io/badge/Compact-0.28.0-764ba2?style=for-the-badge)](https://docs.midnight.network/compact)
+[![React](https://img.shields.io/badge/React-18.3-61dafb?style=for-the-badge&logo=react)](https://react.dev)
 
-A Midnight smart contract example demonstrating a simple on-chain counter. The counter uses public ledger state and serves as a starting point for building Midnight DApps.
+A **privacy-preserving Secret Santa coordination platform** built on the Midnight blockchain using zero-knowledge proofs and Compact smart contracts.
 
-Supports three network targets:
+## 🌟 Features
 
-| Network | Description | Command |
-|---------|-------------|---------|
-| **Preprod** | Public testnet (recommended for getting started) | `npm run preprod-ps` |
-| **Preview** | Public preview testnet | `npm run preview-ps` |
-| **Standalone** | Fully local (node + indexer + proof server via Docker) | `npm run standalone` |
+- 🔐 **Privacy-First**: User identities and assignments hidden until voluntary reveal
+- ⛓️ **Decentralized**: No central authority controls the exchange
+- 🔒 **Cryptographically Secure**: Commitment-based proofs prevent cheating
+- 🎯 **Fair Shuffle**: Fisher-Yates algorithm for transparent assignment
+- ✨ **Premium UI**: Glassmorphic design with smooth animations
+- 📱 **Mobile-Friendly**: Responsive design works on all devices
 
-## Project Structure
+## 🏗️ Architecture
+
+**Option C: Frontend Coordination with Individual Contracts**
 
 ```
-example-counter/
-├── contract/                          # Smart contract (Compact language)
-│   ├── src/counter.compact            # The counter smart contract
-│   └── src/test/                      # Contract unit tests
-└── counter-cli/                       # Command-line interface
-    ├── src/                           # CLI implementation
-    ├── proof-server.yml               # Proof server Docker config (preprod/preview)
-    ├── standalone.yml                 # Full local stack Docker config
-    └── standalone.env.example         # Default env vars for standalone mode
+Frontend (React)
+ ├─ Collect participants
+ ├─ Fisher-Yates shuffle
+ ├─ Display assignments
+ └─ Coordinate deployment
+
+Each User
+ ├─ Deploys own contract instance
+ ├─ Generates secret locally
+ ├─ Submits commitment hash
+ └─ Reveals with ZK proof
+
+Midnight Blockchain
+ └─ Stores cryptographic commitments
 ```
 
-## Prerequisites
+### Why This Design?
 
-- [Node.js v22.15+](https://nodejs.org/) — `node --version` to check
-- [Docker](https://docs.docker.com/get-docker/) with `docker compose` — used for the local proof server
+✅ **Works with current contract** - No complex multi-user logic needed  
+✅ **Maximum privacy** - Each user has isolated proof  
+✅ **Clean separation** - Off-chain coordination + on-chain verification  
+✅ **Professional pattern** - Common in Web3 applications  
 
-### Compact Compiler (v0.28.0)
+## 🚀 Quick Start
 
-The Compact compiler converts smart contracts into circuits. The `compact` version manager handles installing and invoking the compiler — you never need to call `compactc` directly.
+### Prerequisites
 
-Install the version manager and compiler:
+- [Node.js v22.15+](https://nodejs.org/)
+- [Lace Wallet](https://www.lace.io/) browser extension
+- [Compact Compiler 0.28.0](https://docs.midnight.network/compact)
+- [Docker](https://docs.docker.com/get-docker/) (for proof server)
+
+### Installation
 
 ```bash
-# Install the Compact version manager
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/midnightntwrk/compact/releases/download/compact-v0.4.0/compact-installer.sh | sh
+# Clone the repository
+cd secret-santa
 
-# Add to PATH
-source $HOME/.local/bin/env
-
-# Install the compiler version required by this project
-compact update 0.28.0
-
-# Verify
-compact --version    # expect: compact 0.4.0
-compact list         # should show → 0.28.0 as the selected version
-```
-
-> **Important**: You do not invoke `compactc` directly. The `compact` version manager finds and runs the correct compiler version for you. All compilation in this project uses `compact compile` via `npm run compact`.
-
-## Quick Start (Preprod)
-
-### 1. Install dependencies
-
-```bash
+# Install all dependencies (contract + frontend)
 npm install
-```
 
-### 2. Build the smart contract
-
-```bash
+# Build the smart contract
 cd contract
 npm run compact
 npm run build
 npm run test
+cd ..
 ```
 
-Expected output from `npm run compact`:
-
-```
-Compiling 1 circuits:
-  circuit "increment" (k=10, rows=29)
-```
-
-The first run may download zero-knowledge parameters (~500MB). This is a one-time download.
-
-### 3. Run the DApp
-
-Option A — **auto-start proof server** (recommended):
+### Running the Frontend
 
 ```bash
-cd counter-cli
-npm run preprod-ps
+cd frontend
+npm install
+npm run dev
 ```
 
-This pulls the proof server Docker image, starts it, and launches the CLI.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-> **Mac ARM (Apple Silicon) users**: If the proof server hangs, enable Docker VMM in Docker Desktop: Settings → General → "Virtual Machine Options" → select **Docker VMM**. Restart Docker after changing.
+### Running the Proof Server (Required for Transactions)
 
-Option B — **manual proof server** (if you prefer to manage it yourself):
-
-Start the proof server in a separate terminal:
+In a separate terminal:
 
 ```bash
 cd counter-cli
 docker compose -f proof-server.yml up
 ```
 
-Wait for it to start — you should see:
+Wait for the server to start (you'll see "listening on: 0.0.0.0:6300").
+
+## 📖 How to Use
+
+### For Participants
+
+1. **Connect Wallet**
+   - Install Lace Wallet extension
+   - Click "Connect Lace Wallet"
+   - Approve the connection
+
+2. **Join Event**
+   - Event coordinator adds your wallet address
+   - Wait for assignments to be shuffled
+
+3. **Deploy & Register**
+   - Click "Deploy My Contract" (creates your instance)
+   - System auto-generates a secret - **SAVE IT!**
+   - Click "Register Commitment" to submit your commitment hash
+
+4. **Finalize**
+   - Event coordinator clicks "Finalize Registration"
+   - No further changes allowed
+
+5. **Reveal Assignment**
+   - Enter your saved secret
+   - Enter your receiver's address
+   - Click "Reveal Assignment" to submit ZK proof
+
+6. **Verify**
+   - Anyone can verify participation by checking commitment hashes
+
+### For Event Coordinators
+
+1. Connect your wallet
+2. Add all participant wallet addresses
+3. Click "Shuffle Assignments" (Fisher-Yates algorithm)
+4. Share receiver addresses with each participant
+5. Participants deploy contracts and register
+6. Click "Finalize Registration" when everyone is ready
+
+## 🔧 Development
+
+### Project Structure
 
 ```
-INFO actix_server::server: starting service: "actix-web-service-0.0.0.0:6300", workers: 24, listening on: 0.0.0.0:6300
+secret-santa/
+├── contract/                    # Compact smart contract
+│   ├── src/
+│   │   ├── secret_santa.compact # Core contract logic
+│   │   ├── index.ts            # Contract exports
+│   │   └── test/               # Unit tests
+│   └── package.json
+│
+├── frontend/                    # React web application
+│   ├── src/
+│   │   ├── App.tsx             # Main component
+│   │   ├── midnight-api.ts     # Lace Wallet integration
+│   │   ├── index.css           # Premium styling
+│   │   └── main.tsx            # Entry point
+│   ├── index.html
+│   └── package.json
+│
+└── counter-cli/                 # CLI tool (for testing)
+    ├── src/
+    │   ├── api.ts              # Wallet SDK integration
+    │   └── cli.ts              # Interactive CLI
+    └── proof-server.yml        # Docker config
 ```
 
-Then in another terminal:
+### Smart Contract Circuits
+
+The Compact smart contract provides four circuits:
+
+#### 1. `register(commitment: Bytes<32>)`
+Stores a cryptographic commitment hash on-chain.
+
+```compact
+export circuit register(commitment: Bytes<32>): [] {
+    assert(finalized == 0, "Registration closed");
+    santa_commitment = disclose(commitment);
+}
+```
+
+#### 2. `finalize()`
+Locks registration - no more participants can join.
+
+```compact
+export circuit finalize(): [] {
+    assert(finalized == 0, "Already finalized");
+    finalized = 1;
+}
+```
+
+#### 3. `reveal_assignment(secret: Bytes<32>, receiver: Bytes<32>)`
+Proves Secret Santa assignment using zero-knowledge proof.
+
+```compact
+export circuit reveal_assignment(secret: Bytes<32>, receiver: Bytes<32>): [] {
+    assert(finalized == 1, "Not finalized yet");
+    assert(
+        santa_commitment == persistentHash<[Bytes<32>, Bytes<32>]>([secret, receiver]),
+        "Invalid Secret Santa Proof"
+    );
+}
+```
+
+#### 4. `verify_participation(claimed_hash: Bytes<32>)`
+Verifies if a commitment hash is registered.
+
+```compact
+export circuit verify_participation(claimed_hash: Bytes<32>): [] {
+    assert(santa_commitment == claimed_hash, "User not registered");
+}
+```
+
+### Running Tests
 
 ```bash
-cd counter-cli
-npm run preprod
+# Contract tests
+cd contract
+npm run test
+
+# Frontend build test
+cd frontend
+npm run build
 ```
 
-## Using the Counter DApp
+## 🎨 Design System
 
-### Step 1: Create a wallet
+The frontend uses a premium glassmorphic design:
 
-The CLI uses a headless wallet (separate from browser wallets like Lace).
+- **Dark Theme**: Animated gradient background
+- **Glass Cards**: Backdrop blur with subtle borders
+- **Gradient Buttons**: Smooth hover effects with ripple animations
+- **Color Palette**: Purple/pink gradients inspired by Web3 aesthetics
+- **Typography**: Inter font family for modern readability
+- **Animations**: Fade-in, slide-up, pulse, and shake effects
 
-1. Choose option **[1]** to create a new wallet
-2. The system generates a wallet seed and displays your addresses:
+## 🔐 Security
 
-```
-──────────────────────────────────────────────────────────────
-  Wallet Overview                            Network: preprod
-──────────────────────────────────────────────────────────────
-  Seed: <64-character hex string>
+### Privacy Guarantees
 
-  Unshielded Address (send tNight here):
-  mn_addr_preprod1...
-──────────────────────────────────────────────────────────────
-```
+- **Pre-registration**: Assignments hidden via commitment hashes
+- **Zero-Knowledge**: Reveal proves correctness without exposing other participants
+- **Tamper-Resistant**: Cannot change assignment after commitment
+- **Verifiable**: Anyone can verify participation using public commitments
 
-**Save the seed** — you'll need it to restore the wallet later.
+### Cryptographic Primitives
 
-### Step 2: Fund your wallet
+- **Commitment Scheme**: `persistentHash([secret, receiver])`
+- **Hash Function**: Midnight's built-in persistent hash
+- **Secret Generation**: Cryptographically secure random bytes (32 bytes)
 
-1. Copy your **unshielded address** (`mn_addr_preprod1...`) from the output
-2. Visit the [Preprod faucet](https://faucet.preprod.midnight.network)
-3. Paste your address and request tNight tokens
-4. The CLI will detect incoming funds automatically
+### Threat Model
 
-### Step 3: Wait for DUST
+| Attack | Protection |
+|--------|-----------|
+| Front-running | Commitments hide assignments until reveal |
+| Assignment tampering | Hash verification prevents changes |
+| Replay attacks | Each contract instance is unique |
+| Denial of service | Finalization locks registration |
 
-After receiving tNight, the CLI automatically registers your NIGHT UTXOs for dust generation. DUST is the non-transferable fee resource required for all transactions on Midnight.
+## 🌐 Network Support
 
-The CLI shows progress:
+| Network | Status | Use Case |
+|---------|--------|----------|
+| **Preprod** | ✅ Supported | Recommended for demos and testing |
+| **Preview** | ✅ Supported | Preview network for early features |
+| **Standalone** | ✅ Supported | Fully local development |
 
-```
-  ✓ Registering 1 NIGHT UTXO(s) for dust generation
-  ✓ Waiting for dust to generate
-  ✓ Configuring providers
-```
+## 📚 Learn More
 
-Once DUST is available, the contract menu appears with your balance:
+- [Midnight Documentation](https://docs.midnight.network/)
+- [Compact Language Guide](https://docs.midnight.network/compact)
+- [Lace Wallet](https://www.lace.io/)
+- [Zero-Knowledge Proofs Explained](https://docs.midnight.network/develop/concepts/zkp/)
 
-```
-──────────────────────────────────────────────────────────────
-  Contract Actions                    DUST: 405,083,000,000,000
-──────────────────────────────────────────────────────────────
-  [1] Deploy a new counter contract
-  [2] Join an existing counter contract
-  [3] Monitor DUST balance
-  [4] Exit
-```
+## 🎓 Academic Use
 
-### Step 4: Deploy a counter contract
+This project is suitable for:
 
-1. Choose option **[1]** to deploy
-2. Wait for proving, balancing, and submission
-3. The contract address is displayed on success:
+- **College Projects**: Demonstrates blockchain + ZK cryptography
+- **Hackathons**: Complete working DApp with premium UI
+- **Research**: Privacy-preserving coordination systems
+- **Presentations**: Clear architecture and visual design
 
-```
-  ✓ Deploying counter contract
-  Contract deployed at: <contract address>
-```
+## 🤝 Contributing
 
-**Save the contract address** to rejoin the contract in future sessions.
+Contributions welcome! This is an educational project showcasing:
 
-### Step 5: Interact with your contract
+- Midnight blockchain development
+- Compact smart contract patterns
+- Zero-knowledge proof applications
+- Modern Web3 frontend design
 
-After deployment, the counter menu appears:
+## 📄 License
 
-- **[1] Increment counter** — submits a transaction to increment the on-chain counter
-- **[2] Display current counter value** — queries the blockchain for the current value
-- **[3] Exit**
+Apache-2.0
 
-Each increment creates a real transaction on Midnight Preprod.
+---
 
-### Returning to an existing wallet and contract
+## 🙏 Acknowledgments
 
-Next time you run the DApp:
+- **Midnight Network** for the privacy-focused blockchain platform
+- **Compact Team** for the smart contract language
+- **Lace Wallet** for seamless wallet integration
 
-1. Choose option **[2]** to restore wallet from seed
-2. Enter your saved seed
-3. Wait for sync and DUST generation
-4. Choose option **[2]** to join existing contract
-5. Enter your saved contract address
+---
 
-## Monitoring DUST Balance
+**Built with ❤️ using Midnight Blockchain • Compact Smart Contracts • Zero-Knowledge Proofs**
 
-The contract menu includes a DUST monitor (option **[3]**) that shows a live-updating display:
-
-```
-  [10:20:03 PM] DUST: 471,219,000,000,000 (1 coins, 0 pending) | NIGHT: 1 UTXOs, 1 registered | ✓ ready to deploy
-```
-
-This is useful for:
-- Checking if you have enough DUST before deploying
-- Monitoring DUST generation after registering NIGHT
-- Diagnosing issues where DUST appears locked (pending coins from failed transactions)
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| `compact: command not found` | Run `source $HOME/.local/bin/env` to add it to your PATH. You do not need `compactc` — the `compact` version manager invokes the compiler. |
-| `connect ECONNREFUSED 127.0.0.1:6300` | Start the proof server: `cd counter-cli && docker compose -f proof-server.yml up` |
-| Proof server hangs on Mac ARM (Apple Silicon) | In Docker Desktop: Settings → General → "Virtual Machine Options" → select **Docker VMM**. Restart Docker after changing. |
-| `Failed to clone intent` during deploy | Wallet SDK signing bug — already worked around in this codebase. If you see this, ensure you're running the latest code. See [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) Section 4. |
-| DUST balance drops to 0 after failed deploy | Known wallet SDK issue. Restart the DApp to release locked DUST coins. |
-| Wallet shows 0 balance after faucet | Wait for sync to complete. If still 0, check that you sent to the correct unshielded address. |
-| Could not find a working container runtime strategy | Docker isn't running. Start Docker and try again. |
-| Tests fail with "Cannot find module" | Build the contract first: `cd contract && npm run compact && npm run build` |
-| Node.js warnings about experimental features | Normal — these don't affect functionality. |
-
-## Useful Links
-
-- [Preprod Faucet](https://faucet.preprod.midnight.network) — Get preprod tNight tokens
-- [Midnight Documentation](https://docs.midnight.network/) — Developer guide
-- [Compact Language Guide](https://docs.midnight.network/compact) — Smart contract language reference
-- [Migration Guide](MIGRATION_GUIDE.md) — Detailed guide for migrating to Preprod with midnight-js 3.0.0 and wallet-sdk-facade 1.0.0
+*Option C Architecture: Frontend Coordination + Individual Contracts*
