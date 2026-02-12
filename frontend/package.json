@@ -23,12 +23,12 @@
         "@midnight-ntwrk/midnight-js-utils": "3.0.0",
         "@midnight-ntwrk/wallet-sdk-address-format": "3.0.0",
         "crypto-browserify": "^3.12.1",
-        "react": "^18.3.1",
+        "react": "^19.2.4",
         "react-dom": "^18.3.1",
         "stream-browserify": "^3.0.0"
     },
     "devDependencies": {
-        "@types/react": "^18.3.18",
+        "@types/react": "^19.2.14",
         "@types/react-dom": "^18.3.5",
         "@vitejs/plugin-react": "^4.3.4",
         "typescript": "~5.8.2",
