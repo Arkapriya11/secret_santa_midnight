@@ -21,7 +21,7 @@
         "@midnight-ntwrk/midnight-js-node-zk-config-provider": "3.0.0",
         "@midnight-ntwrk/midnight-js-types": "3.0.0",
         "@midnight-ntwrk/midnight-js-utils": "3.0.0",
-        "@midnight-ntwrk/wallet-sdk-address-format": "3.0.0",
+        "@midnight-ntwrk/wallet-sdk-address-format": "3.0.1",
         "crypto-browserify": "^3.12.1",
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
